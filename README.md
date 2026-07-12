@@ -291,7 +291,7 @@ This project strengthened my understanding of:
 
 GitHub: https://github.com/Achyuth45
 
-LinkedIn: *(Add your LinkedIn Profile)*
+LinkedIn: *http://www.linkedin.com/in/achyuth-chandanapu-653a81371*
 
 ---
 
