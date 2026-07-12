@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}
+SmartCart Home
+{% endblock %}
+
+{% block content %}
+
+<div class="text-center mb-5">
+
+    <h1 class="display-4 fw-bold">
+        Welcome To SmartCart
+    </h1>
+
+    <p class="lead">
+        Shop the latest products at the best prices.
+    </p>
+
+    {% if not session.get('user_id') %}
+
+    <a href="/user-register"
+       class="btn btn-success btn-lg">
+
+        Start Shopping
+
+    </a>
+
+    {% endif %}
+
+</div>
+
+<h2 class="mb-4">
+    Featured Products
+</h2>
+
+<div class="row">
+
+    {% for product in products %}
+
+    <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+
+        <div class="card product-card shadow-sm h-100 border-0 rounded-4">
+
+            <div class="position-relative">
+                <img src="/static/uploads/product_images/{{ product.image }}"
+                     class="card-img-top product-img rounded-top-4"
+                     alt="{{ product.name }}"
+                     style="height: 200px; object-fit: cover;">
+                <span class="badge bg-primary position-absolute top-0 start-0 m-3 shadow-sm">
+                    {{ product.category }}
+                </span>
+            </div>
+
+            <div class="card-body">
+
+                <h6 class="fw-bold mb-1">{{ product.name }}</h6>
+
+                <p class="text-success fw-bold mb-2">
+                    ₹{{ product.price }}
+                </p>
+
+                <div>
+                    {% if product.stock > 0 %}
+                        <span class="badge bg-success-subtle text-success small">In Stock</span>
+                    {% else %}
+                        <span class="badge bg-danger-subtle text-danger small">Out of Stock</span>
+                    {% endif %}
+                </div>
+
+            </div>
+
+            <div class="card-footer bg-white border-0 pb-3 rounded-bottom-4">
+
+                {% if session.get('user_id') %}
+
+                <a href="/user/product/{{ product.product_id }}"
+                   class="btn btn-primary btn-sm w-100">
+
+                    View Product
+
+                </a>
+
+                {% else %}
+
+                <a href="/user-login"
+                   class="btn btn-primary btn-sm w-100">
+
+                    Login To View
+
+                </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}
+Edit Address - SmartCart
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-header bg-primary text-white p-3">
+                    <h3 class="mb-0">✏️ Edit Delivery Address</h3>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" name="full_name" class="form-control" value="{{ address.full_name }}" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Mobile Number</label>
+                            <input type="text" name="mobile" class="form-control" value="{{ address.mobile }}" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">House No / Flat No</label>
+                            <input type="text" name="house_no" class="form-control" value="{{ address.house_no }}" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Area / Street</label>
+                            <textarea name="area" class="form-control" rows="3" required>{{ address.area }}</textarea>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label">City</label>
+                                <input type="text" name="city" class="form-control" value="{{ address.city }}" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">State</label>
+                                <input type="text" name="state" class="form-control" value="{{ address.state }}" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Pincode</label>
+                                <input type="text" name="pincode" class="form-control" value="{{ address.pincode }}" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Address Type</label>
+                            <select name="address_type" class="form-select">
+                                <option {% if address.address_type == 'Home' %}selected{% endif %}>Home</option>
+                                <option {% if address.address_type == 'Work' %}selected{% endif %}>Work</option>
+                                <option {% if address.address_type == 'Other' %}selected{% endif %}>Other</option>
+                            </select>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-success px-4">Save Changes</button>
+                            <a href="/user/my-addresses" class="btn btn-secondary px-4">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

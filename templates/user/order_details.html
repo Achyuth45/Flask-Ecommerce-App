@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}
+Order Details #{{ order.order_id }} - SmartCart
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Order Details #{{ order.order_id }}</h2>
+        <a href="/user/my-orders" class="btn btn-outline-secondary">← Back to My Orders</a>
+    </div>
+
+    <!-- Status Tracking Progress Bar -->
+    <div class="card shadow-sm border-0 rounded-4 mb-4">
+        <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Order Status: 
+                    {% if order.order_status == 'Placed' %}
+                        <span class="badge bg-primary fs-6">Placed</span>
+                    {% elif order.order_status == 'Packed' %}
+                        <span class="badge bg-info text-dark fs-6">Packed</span>
+                    {% elif order.order_status == 'Shipped' %}
+                        <span class="badge bg-warning text-dark fs-6">Shipped</span>
+                    {% elif order.order_status == 'Delivered' %}
+                        <span class="badge bg-success fs-6">Delivered</span>
+                    {% else %}
+                        <span class="badge bg-danger fs-6">Cancelled</span>
+                    {% endif %}
+                </h5>
+                <span class="text-muted">Placed on: {{ order.created_at }}</span>
+            </div>
+
+            {% if order.order_status != 'Cancelled' %}
+            <div class="position-relative m-4">
+                <div class="progress" style="height: 6px;">
+                    {% if order.order_status == 'Placed' %}
+                        <div class="progress-bar bg-success" role="progressbar" style="width: 15%;"></div>
+                    {% elif order.order_status == 'Packed' %}
+                        <div class="progress-bar bg-success" role="progressbar" style="width: 45%;"></div>
+                    {% elif order.order_status == 'Shipped' %}
+                        <div class="progress-bar bg-success" role="progressbar" style="width: 75%;"></div>
+                    {% elif order.order_status == 'Delivered' %}
+                        <div class="progress-bar bg-success" role="progressbar" style="width: 100%;"></div>
+                    {% endif %}
+                </div>
+                <div class="d-flex justify-content-between position-absolute w-100 top-0 translate-middle-y" style="margin-top: 3px;">
+                    <div class="text-center">
+                        <span class="d-block rounded-circle bg-success text-white px-2 py-1 small fw-bold">✓</span>
+                        <span class="small d-block mt-1">Placed</span>
+                    </div>
+                    <div class="text-center">
+                        <span class="d-block rounded-circle {% if order.order_status in ['Packed', 'Shipped', 'Delivered'] %}bg-success text-white{% else %}bg-secondary text-light{% endif %} px-2 py-1 small fw-bold">✓</span>
+                        <span class="small d-block mt-1">Packed</span>
+                    </div>
+                    <div class="text-center">
+                        <span class="d-block rounded-circle {% if order.order_status in ['Shipped', 'Delivered'] %}bg-success text-white{% else %}bg-secondary text-light{% endif %} px-2 py-1 small fw-bold">✓</span>
+                        <span class="small d-block mt-1">Shipped</span>
+                    </div>
+                    <div class="text-center">
+                        <span class="d-block rounded-circle {% if order.order_status == 'Delivered' %}bg-success text-white{% else %}bg-secondary text-light{% endif %} px-2 py-1 small fw-bold">✓</span>
+                        <span class="small d-block mt-1">Delivered</span>
+                    </div>
+                </div>
+            </div>
+            <div style="height: 30px;"></div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Delivery Information -->
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 rounded-4 h-100">
+                <div class="card-header bg-dark text-white p-3">
+                    <h5 class="mb-0">📍 Delivery Address</h5>
+                </div>
+                <div class="card-body p-4 bg-light">
+                    <h5 class="fw-bold mb-2">{{ order.full_name }}</h5>
+                    <p class="mb-1 text-muted"><i class="bi bi-house"></i> {{ order.house_no }}</p>
+                    <p class="mb-1 text-muted">{{ order.area }}</p>
+                    <p class="mb-1 text-muted">{{ order.city }}, {{ order.state }} - {{ order.pincode }}</p>
+                    <p class="mb-0 mt-3 fw-bold"><i class="bi bi-telephone"></i> Mobile: {{ order.mobile }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment details -->
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 rounded-4 h-100">
+                <div class="card-header bg-dark text-white p-3">
+                    <h5 class="mb-0">💳 Payment Information</h5>
+                </div>
+                <div class="card-body p-4 bg-light">
+                    <table class="table table-borderless mb-0">
+                        <tr>
+                            <td class="ps-0 py-1 text-muted">Razorpay Order ID:</td>
+                            <td class="pe-0 py-1 fw-bold text-end">{{ order.razorpay_order_id }}</td>
+                        </tr>
+                        <tr>
+                            <td class="ps-0 py-1 text-muted">Razorpay Payment ID:</td>
+                            <td class="pe-0 py-1 fw-bold text-end">{{ order.razorpay_payment_id }}</td>
+                        </tr>
+                        <tr>
+                            <td class="ps-0 py-1 text-muted">Payment Status:</td>
+                            <td class="pe-0 py-1 text-end"><span class="badge bg-success">PAID</span></td>
+                        </tr>
+                        {% if order.coupon_code %}
+                        <tr>
+                            <td class="ps-0 py-1 text-muted">Applied Coupon:</td>
+                            <td class="pe-0 py-1 text-success text-end fw-bold">{{ order.coupon_code }}</td>
+                        </tr>
+                        <tr>
+                            <td class="ps-0 py-1 text-muted">Coupon Discount:</td>
+                            <td class="pe-0 py-1 text-danger text-end fw-bold">- ₹{{ order.discount_amount }}</td>
+                        </tr>
+                        {% endif %}
+                        <tr class="border-top">
+                            <td class="ps-0 pt-3 fw-bold fs-5">Total Paid:</td>
+                            <td class="pe-0 pt-3 fw-bold fs-5 text-success text-end">₹{{ order.amount }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Items list -->
+    <div class="card shadow-sm border-0 rounded-4 mt-4">
+        <div class="card-header bg-dark text-white p-3">
+            <h5 class="mb-0">🛒 Purchased Items</h5>
+        </div>
+        <div class="card-body p-4">
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Item Name</th>
+                            <th class="text-center">Price</th>
+                            <th class="text-center">Quantity</th>
+                            <th class="text-end">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td>
+                                <span class="fw-bold">{{ item.product_name }}</span>
+                            </td>
+                            <td class="text-center">₹{{ item.price }}</td>
+                            <td class="text-center">{{ item.quantity }}</td>
+                            <td class="text-end fw-bold">₹{{ item.price * item.quantity }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="d-flex justify-content-between mt-4">
+                <a href="/user/download-invoice/{{ order.order_id }}" class="btn btn-warning">📥 Download Invoice PDF</a>
+                
+                {% if order.order_status in ['Placed', 'Packed'] %}
+                    <a href="/user/order/cancel/{{ order.order_id }}" class="btn btn-danger" onclick="return confirm('Are you sure you want to cancel this order?')">❌ Cancel Order</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

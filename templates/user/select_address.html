@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}
+Select Delivery Address - SmartCart
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">📍 Select Delivery Address</h2>
+        <a href="/user/add-address" class="btn btn-primary">+ Add New Address</a>
+    </div>
+
+    {% if addresses %}
+        <div class="row row-cols-1 row-cols-md-2 g-4">
+            {% for address in addresses %}
+            <div class="col">
+                <div class="card h-100 shadow-sm border-0 rounded-4">
+                    <div class="card-body p-4 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="fw-bold text-dark mb-0">{{ address.full_name }}</h5>
+                                <span class="badge bg-secondary">{{ address.address_type }}</span>
+                            </div>
+                            <p class="mb-1 text-muted">{{ address.house_no }}, {{ address.area }}</p>
+                            <p class="mb-1 text-muted">{{ address.city }}, {{ address.state }} - {{ address.pincode }}</p>
+                            <p class="mb-4 fw-semibold text-dark">📞 Mobile: {{ address.mobile }}</p>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a href="/user/use-address/{{ address.address_id }}" class="btn btn-success flex-grow-1 fw-bold">Deliver Here</a>
+                            <a href="/user/edit-address/{{ address.address_id }}" class="btn btn-outline-secondary">✏️ Edit</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card shadow border-0 rounded-4 text-center p-5 mt-4">
+            <div class="card-body">
+                <h1 class="display-3">📍</h1>
+                <h3 class="fw-bold mt-3">No Delivery Addresses</h3>
+                <p class="text-muted">Please add a shipping address before completing your payment.</p>
+                <a href="/user/add-address" class="btn btn-primary px-4 py-2 mt-2">Add Delivery Address</a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

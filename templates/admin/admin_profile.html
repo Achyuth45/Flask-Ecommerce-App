@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}
+Admin Profile
+{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+
+    <div class="col-lg-8">
+
+        <div class="card shadow-lg border-0 rounded-4">
+
+            <div class="card-header bg-primary text-white">
+
+                <h2 class="mb-0">
+                    My Profile
+                </h2>
+
+            </div>
+
+            <div class="card-body p-4">
+
+                <div class="text-center mb-4">
+
+                    {% if admin.profile_image %}
+
+                    <img src="/static/uploads/admin_profiles/{{ admin.profile_image }}"
+                         class="profile-img shadow">
+
+                    {% else %}
+
+                    <img src="https://via.placeholder.com/150"
+                         class="profile-img shadow">
+
+                    {% endif %}
+
+                </div>
+
+                <div class="row mb-4">
+
+                    <div class="col-md-6">
+
+                        <div class="card bg-light border-0">
+
+                            <div class="card-body">
+
+                                <h6>Name</h6>
+                                <p>{{ admin.name }}</p>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <div class="card bg-light border-0">
+
+                            <div class="card-body">
+
+                                <h6>Email</h6>
+                                <p>{{ admin.email }}</p>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <hr>
+
+                <h4 class="mb-4">
+                    Update Profile
+                </h4>
+
+                <form method="POST"
+                      action="/admin/profile"
+                      enctype="multipart/form-data">
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Full Name
+                        </label>
+
+                        <input type="text"
+                               name="name"
+                               value="{{ admin.name }}"
+                               class="form-control"
+                               required>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Email Address
+                        </label>
+
+                        <input type="email"
+                               name="email"
+                               value="{{ admin.email }}"
+                               class="form-control"
+                               required>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            New Password
+                        </label>
+
+                        <input type="password"
+                               name="password"
+                               class="form-control"
+                               placeholder="Leave blank to keep old password">
+
+                    </div>
+
+                    <div class="mb-4">
+
+                        <label class="form-label">
+                            Upload Profile Image
+                        </label>
+
+                        <input type="file"
+                               name="profile_image"
+                               class="form-control">
+
+                    </div>
+
+                    <div class="d-flex gap-2">
+
+                        <button type="submit"
+                                class="btn btn-success">
+
+                            Update Profile
+
+                        </button>
+
+                        <a href="/admin-dashboard"
+                           class="btn btn-secondary">
+
+                            Back To Dashboard
+
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

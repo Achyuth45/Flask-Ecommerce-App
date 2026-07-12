@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}
+My Addresses - SmartCart
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">📍 My Addresses</h2>
+        <a href="/user/add-address" class="btn btn-primary">+ Add New Address</a>
+    </div>
+
+    {% if addresses %}
+        <div class="row row-cols-1 row-cols-md-2 g-4">
+            {% for address in addresses %}
+            <div class="col">
+                <div class="card h-100 shadow-sm border-0 rounded-4">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="fw-bold text-dark mb-0">{{ address.full_name }}</h5>
+                            <span class="badge bg-secondary">{{ address.address_type }}</span>
+                        </div>
+                        <p class="mb-1 text-muted">{{ address.house_no }}, {{ address.area }}</p>
+                        <p class="mb-1 text-muted">{{ address.city }}, {{ address.state }} - {{ address.pincode }}</p>
+                        <p class="mb-3 fw-semibold text-dark">📞 Mobile: {{ address.mobile }}</p>
+
+                        <div class="d-flex gap-2">
+                            <a href="/user/edit-address/{{ address.address_id }}" class="btn btn-sm btn-outline-primary px-3">✏️ Edit</a>
+                            <a href="/user/delete-address/{{ address.address_id }}" class="btn btn-sm btn-outline-danger px-3" onclick="return confirm('Are you sure you want to delete this address?')">✕ Delete</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card shadow border-0 rounded-4 text-center p-5 mt-4">
+            <div class="card-body">
+                <h1 class="display-3">📍</h1>
+                <h3 class="fw-bold mt-3">No Address Found</h3>
+                <p class="text-muted">You haven't saved any shipping addresses yet.</p>
+                <a href="/user/add-address" class="btn btn-primary px-4 py-2 mt-2">Add Your First Address</a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ product.name }} - SmartCart
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow-lg border-0 rounded-4 mb-5">
+        <div class="row g-0">
+            <!-- Product Image -->
+            <div class="col-md-5">
+                <img src="/static/uploads/product_images/{{ product.image }}"
+                     class="img-fluid rounded-start-4 w-100 h-100"
+                     alt="{{ product.name }}"
+                     style="object-fit: cover; min-height: 400px;">
+            </div>
+
+            <!-- Product Details -->
+            <div class="col-md-7">
+                <div class="card-body p-5">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <span class="badge bg-primary mb-3">{{ product.category }}</span>
+                        <!-- Wishlist Toggle -->
+                        {% if wishlisted %}
+                            <a href="/user/wishlist/remove/{{ product.product_id }}" class="btn btn-sm btn-danger rounded-pill px-3">
+                                ♥ Wishlisted
+                            </a>
+                        {% else %}
+                            <a href="/user/wishlist/add/{{ product.product_id }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                                ♡ Add to Wishlist
+                            </a>
+                        {% endif %}
+                    </div>
+
+                    <h2 class="fw-bold mb-2">{{ product.name }}</h2>
+
+                    <!-- Star Ratings average -->
+                    <div class="d-flex align-items-center mb-3">
+                        <span class="text-warning fs-5">
+                            {% for i in range(1, 6) %}
+                                {% if avg_rating >= i %}★{% else %}☆{% endif %}
+                            {% endfor %}
+                        </span>
+                        <span class="fw-bold ms-2">{{ avg_rating }}/5</span>
+                        <span class="text-muted ms-2">({{ review_count }} reviews)</span>
+                    </div>
+
+                    <h3 class="text-success fw-bold my-3">₹{{ product.price }}</h3>
+
+                    <!-- Stock Status Badge -->
+                    <div class="mb-4">
+                        {% if product.stock > 0 %}
+                            <span class="badge bg-success fs-6">In Stock ({{ product.stock }} units)</span>
+                        {% else %}
+                            <span class="badge bg-danger fs-6">Out of Stock</span>
+                        {% endif %}
+                    </div>
+
+                    <hr>
+
+                    <h5>Product Description</h5>
+                    <p class="text-muted mb-4">{{ product.description }}</p>
+
+                    <hr>
+
+                    <div class="d-flex gap-2 flex-wrap">
+                        {% if product.stock > 0 %}
+                            <a href="/user/add-to-cart/{{ product.product_id }}" class="btn btn-success px-4 py-2">
+                                🛒 Add To Cart
+                            </a>
+                            <a href="/user/buy-now/{{ product.product_id }}" class="btn btn-warning px-4 py-2 text-dark fw-bold">
+                                ⚡ Buy Now
+                            </a>
+                        {% else %}
+                            <button class="btn btn-secondary px-4 py-2" disabled>Out of Stock</button>
+                        {% endif %}
+                        <a href="/user/products" class="btn btn-outline-secondary px-4 py-2">
+                            ← Back To Products
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Reviews Section -->
+    <div class="row g-4 mb-5">
+        <!-- Add a Review -->
+        <div class="col-md-5">
+            <div class="card shadow-sm border-0 rounded-4 p-4">
+                <h4 class="fw-bold mb-3">✍️ Write a Review</h4>
+                <form method="POST" action="/user/product/{{ product.product_id }}/review">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Rating</label>
+                        <select name="rating" class="form-select" required>
+                            <option value="5">★★★★★ (5 Stars)</option>
+                            <option value="4">★★★★☆ (4 Stars)</option>
+                            <option value="3">★★★☆☆ (3 Stars)</option>
+                            <option value="2">★★☆☆☆ (2 Stars)</option>
+                            <option value="1">★☆☆☆☆ (1 Star)</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Review Comment</label>
+                        <textarea name="review_text" class="form-control" rows="4" placeholder="Share your experience with this product..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-dark w-100">Submit Review</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Customer Reviews List -->
+        <div class="col-md-7">
+            <div class="card shadow-sm border-0 rounded-4 p-4">
+                <h4 class="fw-bold mb-4">💬 Customer Reviews ({{ review_count }})</h4>
+                
+                {% if reviews %}
+                    <div style="max-height: 450px; overflow-y: auto;">
+                        {% for r in reviews %}
+                        <div class="d-flex gap-3 pb-3 mb-3 border-bottom border-light align-items-start">
+                            {% if r.user_profile %}
+                                <img src="/static/uploads/user_profiles/{{ r.user_profile }}" class="rounded-circle shadow-sm" alt="Avatar" style="width: 50px; height: 50px; object-fit: cover;">
+                            {% else %}
+                                <div class="bg-secondary text-white d-flex align-items-center justify-content-center rounded-circle shadow-sm" style="width: 50px; height: 50px; font-weight: bold; flex-shrink: 0;">
+                                    {{ r.user_name[0] | upper if r.user_name else 'U' }}
+                                </div>
+                            {% endif %}
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <h6 class="fw-bold mb-0">{{ r.user_name }}</h6>
+                                    <small class="text-muted">{{ r.created_at.strftime('%d %b %Y') if r.created_at else '' }}</small>
+                                </div>
+                                <div class="text-warning mb-2">
+                                    {% for star in range(1, 6) %}
+                                        {% if r.rating >= star %}★{% else %}☆{% endif %}
+                                    {% endfor %}
+                                </div>
+                                <p class="text-muted mb-0">{{ r.review_text }}</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-4 text-muted">
+                        <p class="mb-0">No reviews yet. Be the first to review this product!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

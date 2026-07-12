@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}
+Manage Products
+{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <h1 class="fw-bold">
+            Product Management
+        </h1>
+
+        <a href="/admin/add-item"
+           class="btn btn-primary">
+
+            + Add Product
+
+        </a>
+
+    </div>
+
+    <!-- Search + Filter -->
+
+    <div class="card shadow border-0 mb-4">
+
+        <div class="card-body">
+
+            <div class="row">
+
+                <div class="col-md-6">
+
+                    <form method="GET"
+                          action="/admin/item-list">
+
+                        <div class="input-group">
+
+                            <input type="text"
+                                   name="search"
+                                   class="form-control"
+                                   placeholder="Search products..."
+                                   value="{{ request.args.get('search','') }}">
+
+                            <button class="btn btn-primary">
+                                Search
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <form method="GET"
+                          action="/admin/item-list">
+
+                        <div class="input-group">
+
+                            <select name="category"
+                                    class="form-select">
+
+                                <option value="">
+                                    All Categories
+                                </option>
+
+                                {% for cat in categories %}
+
+                                <option value="{{ cat.category }}"
+                                {% if request.args.get('category') == cat.category %}
+                                selected
+                                {% endif %}>
+
+                                {{ cat.category }}
+
+                                </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                            <button class="btn btn-success">
+                                Filter
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Product Cards -->
+
+    <div class="row">
+
+        {% for product in products %}
+
+        <div class="col-lg-4 col-md-6 mb-4">
+
+            <div class="card shadow-sm h-100 border-0">
+
+                <img src="/static/uploads/product_images/{{ product.image }}"
+                     class="card-img-top product-img">
+
+                <div class="card-body">
+
+                    <h5 class="fw-bold">
+                        {{ product.name }}
+                    </h5>
+
+                    <p class="text-muted">
+                        {{ product.category }}
+                    </p>
+
+                    <h4 class="text-success">
+                        ₹{{ product.price }}
+                    </h4>
+
+                </div>
+
+                <div class="card-footer bg-white border-0">
+
+                    <div class="d-grid gap-2">
+
+                        <a href="/admin/view-item/{{ product.product_id }}"
+                           class="btn btn-primary">
+
+                            View Product
+
+                        </a>
+
+                        <a href="/admin/update-item/{{ product.product_id }}"
+                           class="btn btn-warning">
+
+                            Update Product
+
+                        </a>
+
+                        <a href="/admin/delete-item/{{ product.product_id }}"
+                           class="btn btn-danger"
+                           onclick="return confirm('Delete this product?')">
+
+                            Delete Product
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

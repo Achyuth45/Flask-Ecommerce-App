@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}
+My Dashboard - SmartCart
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="text-center mb-5">
+        <h1 class="fw-bold">Welcome back, {{ user_name }}! 👋</h1>
+        <p class="text-muted">Manage your orders, addresses, wishlist, and profile from your personal dashboard.</p>
+    </div>
+
+    <div class="row g-4 justify-content-center">
+        <!-- Browse Products -->
+        <div class="col-md-4">
+            <div class="card h-100 shadow border-0 rounded-4 text-center p-3 product-card">
+                <div class="card-body">
+                    <h2 class="display-5">🛍️</h2>
+                    <h4 class="fw-bold my-2">Explore Products</h4>
+                    <p class="text-muted small">Search and discover latest products across category filters.</p>
+                    <a href="/user/products" class="btn btn-primary btn-sm px-4 rounded-pill">Shop Now</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- My Orders -->
+        <div class="col-md-4">
+            <div class="card h-100 shadow border-0 rounded-4 text-center p-3 product-card">
+                <div class="card-body">
+                    <h2 class="display-5">📦</h2>
+                    <h4 class="fw-bold my-2">My Orders</h4>
+                    <p class="text-muted small">Track shipment status, cancel orders, and download invoice copies.</p>
+                    <a href="/user/my-orders" class="btn btn-success btn-sm px-4 rounded-pill">View Orders</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- My Wishlist -->
+        <div class="col-md-4">
+            <div class="card h-100 shadow border-0 rounded-4 text-center p-3 product-card">
+                <div class="card-body">
+                    <h2 class="display-5">❤️</h2>
+                    <h4 class="fw-bold my-2">My Wishlist</h4>
+                    <p class="text-muted small">Save products for later purchase or transfer items directly to your cart.</p>
+                    <a href="/user/wishlist" class="btn btn-danger btn-sm px-4 rounded-pill">Wishlist</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- My Addresses -->
+        <div class="col-md-4">
+            <div class="card h-100 shadow border-0 rounded-4 text-center p-3 product-card">
+                <div class="card-body">
+                    <h2 class="display-5">📍</h2>
+                    <h4 class="fw-bold my-2">Delivery Addresses</h4>
+                    <p class="text-muted small">Add, update, or delete your billing and delivery shipping addresses.</p>
+                    <a href="/user/my-addresses" class="btn btn-warning btn-sm px-4 rounded-pill text-dark fw-bold">Manage Addresses</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Profile -->
+        <div class="col-md-4">
+            <div class="card h-100 shadow border-0 rounded-4 text-center p-3 product-card">
+                <div class="card-body">
+                    <h2 class="display-5">👤</h2>
+                    <h4 class="fw-bold my-2">Profile Settings</h4>
+                    <p class="text-muted small">Update full name, verify emails, reset password, and upload photos.</p>
+                    <a href="/user/profile" class="btn btn-dark btn-sm px-4 rounded-pill">My Profile</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Logout -->
+        <div class="col-md-4">
+            <div class="card h-100 shadow border-0 rounded-4 text-center p-3 product-card">
+                <div class="card-body">
+                    <h2 class="display-5">🚪</h2>
+                    <h4 class="fw-bold my-2">Logout Account</h4>
+                    <p class="text-muted small">Securely log out of your current browsing session on SmartCart.</p>
+                    <a href="/user-logout" class="btn btn-outline-danger btn-sm px-4 rounded-pill">Logout</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

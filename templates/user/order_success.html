@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}
+Order Successful
+{% endblock %}
+
+{% block content %}
+
+<div class="container mt-5">
+
+    <div class="card shadow border-0">
+
+        <div class="card-body">
+
+            <div class="text-center">
+
+                <h2 class="text-success">
+                    🎉 Order Confirmed!
+                </h2>
+
+                <p class="text-muted">
+                    Thank you for shopping with SmartCart.
+                </p>
+
+            </div>
+
+            <hr>
+
+            <h5>Order Details</h5>
+
+            <p>
+                <strong>Order ID:</strong>
+                {{ order.order_id }}
+            </p>
+
+            <p>
+                <strong>Payment ID:</strong>
+                {{ order.razorpay_payment_id }}
+            </p>
+
+            <p>
+                <strong>Amount Paid:</strong>
+                ₹{{ order.amount }}
+            </p>
+
+            <p>
+                <strong>Order Date:</strong>
+                {{ order.created_at }}
+            </p>
+
+            <hr>
+
+            <h5>📍 Delivery Address</h5>
+
+            <div class="border rounded p-3 mb-4 bg-light">
+
+                <p>
+                    <strong>{{ order.full_name }}</strong>
+                </p>
+
+                <p>
+                    {{ order.house_no }}
+                </p>
+
+                <p>
+                    {{ order.area }}
+                </p>
+
+                <p>
+                    {{ order.city }},
+                    {{ order.state }}
+                    - {{ order.pincode }}
+                </p>
+
+                <p>
+                    <strong>Mobile:</strong>
+                    {{ order.mobile }}
+                </p>
+
+            </div>
+
+            <hr>
+
+            <h5>🛒 Purchased Items</h5>
+
+            <table class="table table-bordered table-hover">
+
+                <thead class="table-dark">
+
+                    <tr>
+                        <th>Product</th>
+                        <th>Quantity</th>
+                        <th>Price</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for item in items %}
+
+                    <tr>
+
+                        <td>
+                            {{ item.product_name }}
+                        </td>
+
+                        <td>
+                            {{ item.quantity }}
+                        </td>
+
+                        <td>
+                            ₹{{ item.price }}
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+            <div class="mt-4">
+
+                <a href="/user/products"
+                   class="btn btn-primary">
+
+                    Continue Shopping
+
+                </a>
+
+                <a href="/user/my-orders"
+                   class="btn btn-success">
+
+                    My Orders
+
+                </a>
+
+                <a href="/user/download-invoice/{{ order.order_id }}"
+                   class="btn btn-warning">
+
+                    Download Invoice
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

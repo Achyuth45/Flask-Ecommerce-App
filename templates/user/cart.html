@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}
+My Cart - SmartCart
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4">Shopping Cart</h1>
+
+    {% if not cart %}
+    <div class="card shadow border-0 rounded-4">
+        <div class="card-body text-center p-5">
+            <h2>🛒</h2>
+            <h4>Your Cart Is Empty</h4>
+            <p class="text-muted">Start shopping and add products to your cart.</p>
+            <a href="/user/products" class="btn btn-primary px-4 py-2">Shop Now</a>
+        </div>
+    </div>
+    {% else %}
+    <form method="POST" action="/user/checkout" id="cart-form">
+        <div class="card shadow border-0 rounded-4">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th style="width: 50px;">
+                                    <input type="checkbox" id="select-all" class="form-check-input" checked>
+                                </th>
+                                <th>Image</th>
+                                <th>Product</th>
+                                <th>Price</th>
+                                <th>Quantity</th>
+                                <th>Total</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for pid, item in cart.items() %}
+                            <tr>
+                                <td>
+                                    <input type="checkbox" name="selected_products" value="{{ pid }}" 
+                                           class="form-check-input product-checkbox" 
+                                           data-price="{{ item.price }}" 
+                                           data-qty="{{ item.quantity }}" checked>
+                                </td>
+                                <td>
+                                    <img src="/static/uploads/product_images/{{ item.image }}" width="80" class="rounded border">
+                                </td>
+                                <td>
+                                    <span class="fw-bold d-block">{{ item.name }}</span>
+                                </td>
+                                <td>₹{{ item.price }}</td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <a href="/user/cart/decrease/{{ pid }}" class="btn btn-sm btn-outline-danger btn-qty">-</a>
+                                        <span class="fw-bold">{{ item.quantity }}</span>
+                                        <a href="/user/cart/increase/{{ pid }}" class="btn btn-sm btn-outline-success btn-qty">+</a>
+                                    </div>
+                                </td>
+                                <td class="fw-bold text-dark">₹{{ item.price * item.quantity }}</td>
+                                <td>
+                                    <a href="/user/cart/remove/{{ pid }}" class="btn btn-outline-danger btn-sm rounded-pill">Remove</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow border-0 rounded-4 mt-4">
+            <div class="card-body p-4 d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
+                <div>
+                    <h3 class="text-success mb-0 fw-bold">
+                        Grand Total : ₹<span id="grand-total-val">{{ grand_total }}</span>
+                    </h3>
+                    <small class="text-muted">Only checked items will proceed to checkout.</small>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="/user/products" class="btn btn-outline-primary px-4 py-2">Continue Shopping</a>
+                    <button type="submit" id="buy-selected-btn" class="btn btn-success px-4 py-2 fw-bold text-light">⚡ Buy Selected</button>
+                </div>
+            </div>
+        </div>
+    </form>
+    {% endif %}
+</div>
+
+<!-- Dynamic cart selection javascript -->
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const selectAll = document.getElementById("select-all");
+    const checkboxes = document.querySelectorAll(".product-checkbox");
+    const grandTotalEl = document.getElementById("grand-total-val");
+    const buySelectedBtn = document.getElementById("buy-selected-btn");
+
+    function updateGrandTotal() {
+        let total = 0;
+        let checkedCount = 0;
+        checkboxes.forEach(cb => {
+            if (cb.checked) {
+                const price = parseFloat(cb.dataset.price);
+                const qty = parseInt(cb.dataset.qty);
+                total += price * qty;
+                checkedCount++;
+            }
+        });
+        grandTotalEl.textContent = total.toFixed(2);
+        
+        if (checkedCount === 0) {
+            buySelectedBtn.classList.add("disabled");
+            buySelectedBtn.setAttribute("disabled", "disabled");
+        } else {
+            buySelectedBtn.classList.remove("disabled");
+            buySelectedBtn.removeAttribute("disabled");
+        }
+    }
+
+    if (selectAll) {
+        selectAll.addEventListener("change", function() {
+            checkboxes.forEach(cb => {
+                cb.checked = selectAll.checked;
+            });
+            updateGrandTotal();
+        });
+    }
+
+    checkboxes.forEach(cb => {
+        cb.addEventListener("change", function() {
+            updateGrandTotal();
+            const allChecked = Array.from(checkboxes).every(c => c.checked);
+            selectAll.checked = allChecked;
+        });
+    });
+
+    updateGrandTotal();
+});
+</script>
+{% endblock %}

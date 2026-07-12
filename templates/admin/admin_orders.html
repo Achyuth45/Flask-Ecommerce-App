@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}
+Manage Orders - SmartCart Admin
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">📋 Order Management</h2>
+        <a href="/admin-dashboard" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+
+    <div class="card shadow border-0 rounded-4">
+        <div class="card-body p-4">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Update Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if orders %}
+                            {% for order in orders %}
+                            <tr>
+                                <td class="fw-bold">#{{ order.order_id }}</td>
+                                <td>
+                                    <span class="d-block fw-semibold">{{ order.user_name }}</span>
+                                    <small class="text-muted">{{ order.user_email }}</small>
+                                </td>
+                                <td>{{ order.created_at }}</td>
+                                <td class="text-success fw-bold">₹{{ order.amount }}</td>
+                                <td>
+                                    {% if order.order_status == 'Placed' %}
+                                        <span class="badge bg-primary">Placed</span>
+                                    {% elif order.order_status == 'Packed' %}
+                                        <span class="badge bg-info text-dark">Packed</span>
+                                    {% elif order.order_status == 'Shipped' %}
+                                        <span class="badge bg-warning text-dark">Shipped</span>
+                                    {% elif order.order_status == 'Delivered' %}
+                                        <span class="badge bg-success">Delivered</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Cancelled</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <form method="POST" action="/admin/order/update-status/{{ order.order_id }}" class="d-flex gap-2">
+                                        <select name="order_status" class="form-select form-select-sm" style="width: 130px;">
+                                            <option value="Placed" {% if order.order_status == 'Placed' %}selected{% endif %}>Placed</option>
+                                            <option value="Packed" {% if order.order_status == 'Packed' %}selected{% endif %}>Packed</option>
+                                            <option value="Shipped" {% if order.order_status == 'Shipped' %}selected{% endif %}>Shipped</option>
+                                            <option value="Delivered" {% if order.order_status == 'Delivered' %}selected{% endif %}>Delivered</option>
+                                            <option value="Cancelled" {% if order.order_status == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+                                        </select>
+                                        <button type="submit" class="btn btn-sm btn-success">Update</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center py-4 text-muted">No orders found.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}
+My Wishlist - SmartCart
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">❤️ My Wishlist</h2>
+
+    {% if wishlist_items %}
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        {% for item in wishlist_items %}
+        <div class="col">
+            <div class="card h-100 shadow-sm border-0 rounded-4 product-card">
+                <div class="position-relative">
+                    <img src="/static/uploads/product_images/{{ item.image }}" class="card-img-top product-img rounded-top-4" alt="{{ item.name }}" style="height: 220px; object-fit: cover;">
+                    <a href="/user/wishlist/remove/{{ item.product_id }}" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-3 rounded-circle" title="Remove from wishlist">
+                        ✕
+                    </a>
+                </div>
+                <div class="card-body">
+                    <span class="badge bg-secondary mb-2">{{ item.category }}</span>
+                    <h5 class="fw-bold card-title mb-2 text-truncate">{{ item.name }}</h5>
+                    <h4 class="text-success mb-3">₹{{ item.price }}</h4>
+                    
+                    <div>
+                        {% if item.stock > 0 %}
+                            <span class="badge bg-success mb-3">In Stock ({{ item.stock }} units)</span>
+                        {% else %}
+                            <span class="badge bg-danger mb-3">Out of Stock</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-footer bg-white border-top-0 pb-3 rounded-bottom-4">
+                    <div class="d-grid gap-2">
+                        <a href="/user/product/{{ item.product_id }}" class="btn btn-outline-primary btn-sm">View Details</a>
+                        {% if item.stock > 0 %}
+                            <a href="/user/wishlist/move-to-cart/{{ item.product_id }}" class="btn btn-warning btn-sm">⚡ Move to Cart</a>
+                        {% else %}
+                            <button class="btn btn-secondary btn-sm" disabled>Out of Stock</button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="card shadow border-0 rounded-4 text-center p-5 mt-4">
+        <div class="card-body">
+            <h1 class="display-3">💔</h1>
+            <h3 class="fw-bold mt-3">Your Wishlist is Empty</h3>
+            <p class="text-muted">Explore items you love and add them to your wishlist!</p>
+            <a href="/user/products" class="btn btn-primary px-4 py-2 mt-2">Explore Products</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

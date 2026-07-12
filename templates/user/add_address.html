@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}
+Add Address
+{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="card shadow">
+
+        <div class="card-header bg-primary text-white">
+
+            <h3>Add Delivery Address</h3>
+
+        </div>
+
+        <div class="card-body">
+
+            <form method="POST">
+
+                <input type="text"
+                       name="full_name"
+                       class="form-control mb-3"
+                       placeholder="Full Name"
+                       required>
+
+                <input type="text"
+                       name="mobile"
+                       class="form-control mb-3"
+                       placeholder="Mobile Number"
+                       required>
+
+                <input type="text"
+                       name="house_no"
+                       class="form-control mb-3"
+                       placeholder="House No / Flat No"
+                       required>
+
+                <textarea name="area"
+                          class="form-control mb-3"
+                          placeholder="Area / Street"
+                          required></textarea>
+
+                <input type="text"
+                       name="city"
+                       class="form-control mb-3"
+                       placeholder="City"
+                       required>
+
+                <input type="text"
+                       name="state"
+                       class="form-control mb-3"
+                       placeholder="State"
+                       required>
+
+                <input type="text"
+                       name="pincode"
+                       class="form-control mb-3"
+                       placeholder="Pincode"
+                       required>
+
+                <select name="address_type"
+                        class="form-select mb-3">
+
+                    <option>Home</option>
+                    <option>Work</option>
+                    <option>Other</option>
+
+                </select>
+
+                <button class="btn btn-success">
+                    Save Address
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

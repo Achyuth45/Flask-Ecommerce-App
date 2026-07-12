@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Invoice - SmartCart</title>
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            color: #333;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        .container {
+            width: 100%;
+            margin: auto;
+            padding: 10px;
+        }
+        .header-table {
+            width: 100%;
+            margin-bottom: 30px;
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: #131921;
+        }
+        .invoice-title {
+            font-size: 22px;
+            font-weight: bold;
+            color: #ff9900;
+            text-align: right;
+        }
+        .meta-table {
+            width: 100%;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #ddd;
+            padding-bottom: 15px;
+        }
+        .meta-title {
+            font-weight: bold;
+            font-size: 14px;
+            color: #232f3e;
+        }
+        .address-table {
+            width: 100%;
+            margin-bottom: 30px;
+        }
+        .address-box {
+            width: 48%;
+            border: 1px solid #eee;
+            padding: 12px;
+            background-color: #fafafa;
+        }
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        .items-table th {
+            background-color: #232f3e;
+            color: white;
+            font-weight: bold;
+            text-align: left;
+            padding: 8px;
+            font-size: 12px;
+        }
+        .items-table td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #eee;
+        }
+        .summary-table {
+            width: 100%;
+            margin-top: 20px;
+        }
+        .summary-label {
+            text-align: right;
+            padding: 6px 10px;
+            font-weight: bold;
+        }
+        .summary-value {
+            text-align: right;
+            padding: 6px 8px;
+            width: 120px;
+        }
+        .footer {
+            margin-top: 50px;
+            text-align: center;
+            border-top: 1px solid #ddd;
+            padding-top: 20px;
+            font-size: 12px;
+            color: #777;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Header Logo and Document Name -->
+    <table class="header-table">
+        <tr>
+            <td class="logo">🛒 SmartCart</td>
+            <td class="invoice-title">RETAIL INVOICE</td>
+        </tr>
+    </table>
+
+    <!-- Meta Details: Invoice No, Dates, Payment IDs -->
+    <table class="meta-table">
+        <tr>
+            <td style="width: 50%;">
+                <strong>Invoice Number:</strong> INV-{{ order.order_id }}<br>
+                <strong>Order Number:</strong> #{{ order.order_id }}<br>
+                <strong>Order Date:</strong> {{ order.created_at }}
+            </td>
+            <td style="width: 50%; text-align: right;">
+                <strong>Payment ID:</strong> {{ order.razorpay_payment_id }}<br>
+                <strong>Payment Status:</strong> <span style="color: green; font-weight: bold;">PAID</span><br>
+                <strong>Order Status:</strong> {{ order.order_status }}
+            </td>
+        </tr>
+    </table>
+
+    <!-- Billing & Shipping Information -->
+    <table class="address-table">
+        <tr>
+            <td class="address-box" style="width: 48%; vertical-align: top;">
+                <span class="meta-title">Seller Address:</span><br>
+                <strong>SmartCart Retail Ltd.</strong><br>
+                Sector-62, Block C, Noida<br>
+                Uttar Pradesh - 201301<br>
+                India<br>
+                Mobile: +91 9876543210
+            </td>
+            <td style="width: 4%;"></td>
+            <td class="address-box" style="width: 48%; vertical-align: top;">
+                <span class="meta-title">Shipping & Billing Address:</span><br>
+                <strong>{{ order.full_name }}</strong><br>
+                {{ order.house_no }}<br>
+                {{ order.area }}<br>
+                {{ order.city }}, {{ order.state }} - {{ order.pincode }}<br>
+                Mobile: {{ order.mobile }}
+            </td>
+        </tr>
+    </table>
+
+    <!-- Purchased Products Breakdown -->
+    <table class="items-table">
+        <thead>
+            <tr>
+                <th style="width: 50%;">Product Details</th>
+                <th style="width: 15%; text-align: center;">Price</th>
+                <th style="width: 15%; text-align: center;">Qty</th>
+                <th style="width: 20%; text-align: right;">Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% set subtotal = namespace(value=0) %}
+            {% for item in items %}
+            <tr>
+                <td><strong>{{ item.product_name }}</strong></td>
+                <td style="text-align: center;">₹{{ item.price }}</td>
+                <td style="text-align: center;">{{ item.quantity }}</td>
+                <td style="text-align: right; font-weight: bold;">₹{{ item.price * item.quantity }}</td>
+            </tr>
+            {% set subtotal.value = subtotal.value + (item.price * item.quantity) %}
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Totals Table -->
+    <table class="summary-table" align="right">
+        <tr>
+            <td style="width: 60%;"></td>
+            <td class="summary-label">Subtotal:</td>
+            <td class="summary-value">₹{{ subtotal.value }}</td>
+        </tr>
+        {% if order.coupon_code %}
+        <tr>
+            <td></td>
+            <td class="summary-label" style="color: green;">Coupon Discount ({{ order.coupon_code }}):</td>
+            <td class="summary-value" style="color: green; font-weight: bold;">- ₹{{ order.discount_amount }}</td>
+        </tr>
+        {% endif %}
+        <tr>
+            <td></td>
+            <td class="summary-label" style="font-size: 16px; border-top: 1px solid #ddd; padding-top: 10px;">Grand Total:</td>
+            <td class="summary-value" style="font-size: 16px; font-weight: bold; color: green; border-top: 1px solid #ddd; padding-top: 10px;">₹{{ order.amount }}</td>
+        </tr>
+    </table>
+
+    <div style="clear: both;"></div>
+
+    <!-- Footer message -->
+    <div class="footer">
+        Thank you for shopping with <strong>SmartCart</strong>!<br>
+        This is a computer-generated invoice and does not require a physical signature.<br>
+        For return policies or support, contact support@smartcart.com.
+    </div>
+</div>
+
+</body>
+</html>

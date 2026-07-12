@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+
+{% block title %}
+Admin Dashboard - SmartCart
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="fw-bold">Welcome, {{ admin_name }}</h1>
+        <span class="text-muted">SmartCart Administrator Control Center</span>
+    </div>
+
+    <!-- Analytics Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white border-0 shadow dashboard-card p-3 h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase small mb-2 text-white-50">Total Users</h6>
+                            <h2 class="fw-bold mb-0">{{ total_users }}</h2>
+                        </div>
+                        <h1 class="mb-0 opacity-50">👥</h1>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white border-0 shadow dashboard-card p-3 h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase small mb-2 text-white-50">Total Products</h6>
+                            <h2 class="fw-bold mb-0">{{ total_products }}</h2>
+                        </div>
+                        <h1 class="mb-0 opacity-50">📦</h1>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-dark border-0 shadow dashboard-card p-3 h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase small mb-2 text-dark-50">Total Orders</h6>
+                            <h2 class="fw-bold mb-0">{{ total_orders }}</h2>
+                        </div>
+                        <h1 class="mb-0 opacity-50">📋</h1>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-danger text-white border-0 shadow dashboard-card p-3 h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase small mb-2 text-white-50">Total Revenue</h6>
+                            <h2 class="fw-bold mb-0">₹{{ "%.2f"|format(total_revenue) }}</h2>
+                        </div>
+                        <h1 class="mb-0 opacity-50">💰</h1>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Navigation Actions -->
+    <div class="row g-3 mb-5">
+        <div class="col-md-3">
+            <a href="/admin/add-item" class="btn btn-outline-primary w-100 py-3 fw-bold rounded-4 shadow-sm">➕ Add Product</a>
+        </div>
+        <div class="col-md-3">
+            <a href="/admin/item-list" class="btn btn-outline-success w-100 py-3 fw-bold rounded-4 shadow-sm">📦 Manage Products</a>
+        </div>
+        <div class="col-md-3">
+            <a href="/admin/orders" class="btn btn-outline-warning w-100 py-3 fw-bold rounded-4 shadow-sm text-dark">📋 Manage Orders</a>
+        </div>
+        <div class="col-md-3">
+            <a href="/admin/users" class="btn btn-outline-secondary w-100 py-3 fw-bold rounded-4 shadow-sm">👥 View User Accounts</a>
+        </div>
+    </div>
+
+    <!-- Sales charts -->
+    <div class="card shadow border-0 rounded-4 mb-5">
+        <div class="card-header bg-dark text-white p-3">
+            <h5 class="mb-0">📈 Daily Revenue Analysis</h5>
+        </div>
+        <div class="card-body p-4">
+            {% if chart_labels %}
+                <canvas id="revenueChart" style="max-height: 350px;"></canvas>
+            {% else %}
+                <div class="text-center py-5 text-muted">
+                    <p class="mb-0">Insufficient sales data to generate charts.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Lists & Leaderboard -->
+    <div class="row g-4 mb-5">
+        <!-- Recent Orders -->
+        <div class="col-lg-6">
+            <div class="card shadow border-0 rounded-4 h-100">
+                <div class="card-header bg-dark text-white p-3">
+                    <h5 class="mb-0">Recent Orders</h5>
+                </div>
+                <div class="card-body p-3">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Order</th>
+                                    <th>Customer</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if recent_orders %}
+                                    {% for o in recent_orders %}
+                                    <tr>
+                                        <td class="fw-bold">#{{ o.order_id }}</td>
+                                        <td>{{ o.user_name }}</td>
+                                        <td class="fw-bold text-success">₹{{ o.amount }}</td>
+                                        <td>
+                                            {% if o.order_status == 'Placed' %}
+                                                <span class="badge bg-primary">Placed</span>
+                                            {% elif o.order_status == 'Delivered' %}
+                                                <span class="badge bg-success">Delivered</span>
+                                            {% elif o.order_status == 'Cancelled' %}
+                                                <span class="badge bg-danger">Cancelled</span>
+                                            {% else %}
+                                                <span class="badge bg-warning text-dark">{{ o.order_status }}</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="4" class="text-center py-3 text-muted">No orders yet.</td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Selling Products -->
+        <div class="col-lg-6">
+            <div class="card shadow border-0 rounded-4 h-100">
+                <div class="card-header bg-dark text-white p-3">
+                    <h5 class="mb-0">🔥 Top Selling Products</h5>
+                </div>
+                <div class="card-body p-3">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Product Name</th>
+                                    <th class="text-center">Units Sold</th>
+                                    <th class="text-end">Sales Value</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if top_products %}
+                                    {% for tp in top_products %}
+                                    <tr>
+                                        <td class="fw-bold">{{ tp.product_name }}</td>
+                                        <td class="text-center fw-semibold">{{ tp.total_qty }}</td>
+                                        <td class="text-end text-success fw-bold">₹{{ tp.total_sales }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="3" class="text-center py-3 text-muted">No items sold yet.</td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js Libraries -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const ctx = document.getElementById('revenueChart');
+    if (ctx) {
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: {{ chart_labels | tojson }},
+                datasets: [{
+                    label: 'Revenue (₹)',
+                    data: {{ chart_values | tojson }},
+                    borderColor: '#28a745',
+                    backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return '₹' + value;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
